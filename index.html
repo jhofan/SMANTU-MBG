@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMANTU MBG - LOGIN </title>
+    <style>
+        /* Reset dan Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4a90e2;
+            --primary-dark: #3a7bc8;
+            --secondary: #50c878;
+            --dark-bg: #121212;
+            --dark-surface: #1e1e1e;
+            --dark-card: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .card {
+            background-color: var(--dark-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            background-color: var(--dark-surface);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            font-size: 1rem;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--dark-surface);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .demo-accounts {
+            background-color: var(--dark-surface);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .demo-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .demo-account {
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .demo-account:last-child {
+            border-bottom: none;
+        }
+
+        .demo-role {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .demo-credentials {
+            color: var(--text-secondary);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .demo-account {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+          /* ✅ NEW: Developer Info Styles */
+        .developer-info {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .developer-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .version-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">MBG</h1>
+                <p class="card-subtitle">Makanan Bergizi Gratis</p>
+            </div>
+            
+            <div class="alert alert-error" id="errorAlert">
+                Username atau password salah!
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Memproses login...</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" class="form-control" id="username" required autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" required autocomplete="current-password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="loginButton">
+                    Login
+                </button>
+                
+                <button type="button" class="btn btn-secondary" onclick="showRegister()">
+                    Register Akun Baru
+                </button>
+            </form>
+            
+<script>
+    // MBG Utils - Helper Functions
+    const MBG_UTILS = {
+        // Simple password hashing (for prototype only)
+        hashPassword: function(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        },
+
+        // Generate unique ID
+        genID: function() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        },
+
+        // Generate class ID
+        genClassID: function() {
+            return 'KLS_' + Date.now().toString(36);
+        }
+    };
+
+    // MBG Seed Data
+    const MBG_SEED = {
+        settings: {
+            schoolName: "SMA Negeri 7 Manado",
+            uploadDeadline: "15:30",
+            currentAcademicYear: "2025/2026"
+        },
+        accounts: [
+            {
+                id: "owner001",
+                username: "jhofandev",
+                password: MBG_UTILS.hashPassword("ayambakar123"),
+                role: "owner",
+                name: "jhofandev",
+                email: "owner@sekolah.sch.id",
+                createdAt: new Date().toISOString()
+            },
+            {
+                id: "guru001",
+                username: "guru",
+                password: MBG_UTILS.hashPassword("guru123"),
+                role: "guru",
+                name: "Guru Wali Kelas",
+                email: "guru@sekolah.sch.id",
+                classIDs: [],
+                createdAt: new Date().toISOString()
+            }
+        ],
+        classes: [],
+        uploads: {},
+        activityLogs: [
+            {
+                id: "log001",
+                type1: "system",
+                message: "Sistem MBG diinisialisasi",
+                timestamp: new Date().toISOString(),
+                user: "system"
+            }
+        ]
+    };
+
+    // Initialize localStorage with seed data if empty
+    if (!localStorage.getItem('mbg_data')) {
+        localStorage.setItem('mbg_data', JSON.stringify(MBG_SEED));
+    }
+
+    // TAMBAHKAN FUNCTION showRegister dan closeRegisterModal DI SINI
+    function showRegister() {
+        const modal = document.createElement('div');
+        modal.id = 'registerModal';
+        modal.style.position = 'fixed';
+        modal.style.top = '0';
+        modal.style.left = '0';
+        modal.style.right = '0';
+        modal.style.bottom = '0';
+        modal.style.backgroundColor = 'rgba(0,0,0,0.7)';
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.zIndex = '1000';
+        
+        modal.innerHTML = `
+            <div style="background: var(--dark-card); padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3 style="margin: 0;">Registrasi Akun Baru</h3>
+                    <button onclick="closeRegisterModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; padding: 0.5rem;">&times;</button>
+                </div>
+                <form id="registerForm">
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Role</label>
+                        <select class="form-control" id="regRole" required style="width: 100%; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: var(--dark-surface); color: var(--text-primary);">
+                            <option value="">Pilih Role</option>
+                            <option value="siswa">Siswa</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Nama Lengkap</label>
+                        <input type="text" class="form-control" id="regName" required style="width: 100%; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: var(--dark-surface); color: var(--text-primary);">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Username</label>
+                        <input type="text" class="form-control" id="regUsername" required style="width: 100%; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: var(--dark-surface); color: var(--text-primary);">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email</label>
+                        <input type="email" class="form-control" id="regEmail" required style="width: 100%; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: var(--dark-surface); color: var(--text-primary);">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Password</label>
+                        <input type="password" class="form-control" id="regPassword" required style="width: 100%; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: var(--dark-surface); color: var(--text-primary);">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Kelas</label>
+                        <input type="text" class="form-control" id="regClassName" placeholder="Contoh: X IPA 1, XII IPS 3, dll" required style="width: 100%; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; background: var(--dark-surface); color: var(--text-primary);">
+                        <small style="color: var(--text-secondary); font-size: 0.8rem;">Ketik nama kelas Anda. Jika kelas belum ada, akan dibuat otomatis.</small>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="button" class="btn btn-secondary" onclick="closeRegisterModal()" style="width: 50%;">Batal</button>
+                        <button type="submit" class="btn btn-primary" style="width: 50%;">Daftar</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        // Handle registration form submission
+        modal.querySelector('#registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('regRole').value;
+            const name = document.getElementById('regName').value;
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const className = document.getElementById('regClassName').value;
+            
+            if (!role || !name || !username || !email || !password || !className) {
+                alert('Semua field harus diisi!');
+                return;
+            }
+            
+            const data = JSON.parse(localStorage.getItem('mbg_data'));
+            
+            // Check if username or email already exists
+            const existingUser = data.accounts.find(
+                acc => acc.username === username || acc.email === email
+            );
+            
+            if (existingUser) {
+                alert('Username atau email sudah digunakan!');
+                return;
+            }
+            
+            // Find or create class
+            let classObj = data.classes.find(c => c.name.toLowerCase() === className.toLowerCase());
+            let classID;
+            
+            if (classObj) {
+                // Class exists, use existing class
+                classID = classObj.classID;
+                classObj.studentCount++;
+            } else {
+                // Create new class
+                classID = MBG_UTILS.genClassID();
+                classObj = {
+                    classID: classID,
+                    name: className,
+                    studentCount: 1
+                };
+                data.classes.push(classObj);
+            }
+            
+            // Create new user
+            const newUser = {
+                id: MBG_UTILS.genID(),
+                username: username,
+                password: MBG_UTILS.hashPassword(password),
+                role: role,
+                name: name,
+                email: email,
+                nis: new Date().getFullYear().toString() + Math.floor(1000 + Math.random() * 9000).toString(),
+                classID: classID,
+                profilePic: null,
+                createdAt: new Date().toISOString()
+            };
+            
+            data.accounts.push(newUser);
+            
+            // Save data
+            localStorage.setItem('mbg_data', JSON.stringify(data));
+            
+            // Log activity
+            const activity = {
+                id: MBG_UTILS.genID(),
+                type: "user_created",
+                message: `Akun siswa baru: ${name} - Kelas: ${className}`,
+                timestamp: new Date().toISOString(),
+                user: "system"
+            };
+            data.activityLogs.unshift(activity);
+            localStorage.setItem('mbg_data', JSON.stringify(data));
+            
+            alert('Registrasi berhasil! Silakan login dengan akun Anda.');
+            closeRegisterModal();
+        });
+    }
+
+    // Function untuk close modal register
+    function closeRegisterModal() {
+        const modal = document.getElementById('registerModal');
+        if (modal) {
+            modal.remove();
+        }
+    }
+
+// Login functionality
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorAlert = document.getElementById('errorAlert');
+    const loading = document.getElementById('loading');
+    const loginButton = document.getElementById('loginButton');
+    
+    // Hide error alert
+    errorAlert.style.display = 'none';
+    
+    // Show loading
+    loading.style.display = 'block';
+    loginButton.disabled = true;
+    
+    // Simulate API call delay
+    setTimeout(() => {
+        const dataStr = localStorage.getItem('mbg_data');
+        let data;
+        
+        // ✅ PERBAIKAN: Handle case ketika data null
+        if (!dataStr) {
+            // Initialize dengan seed data jika tidak ada
+            data = MBG_SEED;
+            localStorage.setItem('mbg_data', JSON.stringify(MBG_SEED));
+        } else {
+            data = JSON.parse(dataStr);
+        }
+        
+        const hashedPassword = MBG_UTILS.hashPassword(password);
+        
+        // ✅ PERBAIKAN: Pastikan data.accounts ada
+        const user = data.accounts ? data.accounts.find(
+            acc => acc.username === username && acc.password === hashedPassword
+        ) : null;
+        
+        if (user) {
+            // Save current user to localStorage
+            localStorage.setItem('mbg_currentUser', JSON.stringify(user));
+            
+            // Log activity
+            const activity = {
+                id: MBG_UTILS.genID(),
+                type: "login",
+                message: `${user.name} login ke sistem`,
+                timestamp: new Date().toISOString(),
+                user: user.name
+            };
+            
+            // ✅ PERBAIKAN: Pastikan activityLogs ada
+            if (data.activityLogs) {
+                data.activityLogs.unshift(activity);
+            } else {
+                data.activityLogs = [activity];
+            }
+            
+            localStorage.setItem('mbg_data', JSON.stringify(data));
+            
+            // Redirect to dashboard
+            window.location.href = 'dashboard.html';
+        } else {
+            // Show error
+            errorAlert.style.display = 'block';
+            loading.style.display = 'none';
+            loginButton.disabled = false;
+        }
+    }, 1000);
+});
+
+    // Check if user is already logged in
+    window.addEventListener('load', function() {
+        const savedUser = localStorage.getItem('mbg_currentUser');
+        if (savedUser) {
+            // User is already logged in, redirect to dashboard
+            window.location.href = 'dashboard.html';
+        }
+    });
+</script>
+
+   
