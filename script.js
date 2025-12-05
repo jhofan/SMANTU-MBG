@@ -4258,14 +4258,19 @@ renderOwnerDashboard() {
 }
 
 // ✅ PERBAIKAN: Di renderOwnerDashboardContent() - tambah MBG stats
+// ✅ PERBAIKAN: Di renderOwnerDashboardContent() - tambah MBG stats
 renderOwnerDashboardContent() {
     const students = this.state.data.accounts.filter(acc => acc.role === 'siswa');
     const teachers = this.state.data.accounts.filter(acc => acc.role === 'guru');
     const classes = this.state.data.classes;
     
-    // Hitung stats MBG
+    // Hitung stats MBG - GUNAKAN SAFE CHECK
     const mbgStats = this.calculateTodayMBG();
-    const mbgHistory = window.MBG_UTILS.getMBGStats(this.state.data, 'week');
+    const mbgHistory = window.MBG_UTILS?.getMBGStats ? window.MBG_UTILS.getMBGStats(this.state.data, 'week') : [];
+    
+    // FIX: Pastikan properti ada sebelum mengakses
+    const classTotals = mbgStats?.classTotals || {};
+    const pendingClasses = mbgStats?.pendingClasses || [];
     
     return `
         <div class="card">
@@ -4282,23 +4287,23 @@ renderOwnerDashboardContent() {
             <div class="mbg-stats-card">
                 <div class="mbg-stats-header">
                     <h4>🍱 REKAP OMEPRENG (MBG) HARI INI</h4>
-                    <span class="mbg-date">${window.MBG_UTILS.formatDate(new Date())}</span>
+                    <span class="mbg-date">${window.MBG_UTILS?.formatDate ? window.MBG_UTILS.formatDate(new Date()) : new Date().toLocaleDateString()}</span>
                 </div>
                 <div class="mbg-stats-grid">
                     <div class="mbg-stat approved">
-                        <div class="mbg-stat-value">${mbgStats.totalApproved}</div>
+                        <div class="mbg-stat-value">${mbgStats?.totalApproved || 0}</div>
                         <div class="mbg-stat-label">TOTAL MBG DISETUJUI</div>
                     </div>
                     <div class="mbg-stat pending">
-                        <div class="mbg-stat-value">${mbgStats.totalPending}</div>
+                        <div class="mbg-stat-value">${mbgStats?.totalPending || 0}</div>
                         <div class="mbg-stat-label">MENUNGGU APPROVAL</div>
                     </div>
                     <div class="mbg-stat classes">
-                        <div class="mbg-stat-value">${Object.keys(mbgStats.classTotals).length}</div>
+                        <div class="mbg-stat-value">${Object.keys(classTotals).length}</div>
                         <div class="mbg-stat-label">KELAS SUDAH LAPOR</div>
                     </div>
                     <div class="mbg-stat pending-classes">
-                        <div class="mbg-stat-value">${mbgStats.pendingClasses.length}</div>
+                        <div class="mbg-stat-value">${pendingClasses.length}</div>
                         <div class="mbg-stat-label">KELAS PENDING</div>
                     </div>
                 </div>
@@ -4310,14 +4315,15 @@ renderOwnerDashboardContent() {
                         <div class="mbg-chart">
                             ${mbgHistory.map(day => {
                                 const maxHeight = 100; // px
-                                const percentage = (day.total / Math.max(...mbgHistory.map(d => d.total)) * 100) || 0;
+                                const maxValue = Math.max(...mbgHistory.map(d => d.total || 0), 1);
+                                const percentage = ((day.total || 0) / maxValue * 100) || 0;
                                 const height = (percentage * maxHeight / 100);
                                 
                                 return `
-                                    <div class="mbg-chart-column" title="${day.label}: ${day.total} MBG">
+                                    <div class="mbg-chart-column" title="${day.label || 'Hari'}: ${day.total || 0} MBG">
                                         <div class="mbg-chart-bar" style="height: ${height}px"></div>
-                                        <div class="mbg-chart-label">${day.label.split(' ')[0]}</div>
-                                        <div class="mbg-chart-value">${day.total}</div>
+                                        <div class="mbg-chart-label">${day.label ? day.label.split(' ')[0] : 'H'}</div>
+                                        <div class="mbg-chart-value">${day.total || 0}</div>
                                     </div>
                                 `;
                             }).join('')}
@@ -4340,7 +4346,7 @@ renderOwnerDashboardContent() {
                     <div class="stat-label">Total Kelas</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value">${mbgStats.totalApproved}</div>
+                    <div class="stat-value">${mbgStats?.totalApproved || 0}</div>
                     <div class="stat-label">Total MBG Hari Ini</div>
                 </div>
             </div>
@@ -4362,12 +4368,13 @@ renderOwnerDashboardContent() {
                         </thead>
                         <tbody>
                             ${classes.map(c => {
-                                const mbgCount = mbgStats.classTotals[c.name] || 0;
-                                const isPending = mbgStats.pendingClasses.includes(c.name);
+                                // FIX: Gunakan optional chaining dan nullish coalescing
+                                const mbgCount = classTotals[c.name] || 0;
+                                const isPending = pendingClasses.includes(c.name);
                                 
                                 return `
                                     <tr>
-                                        <td><strong>${c.name}</strong></td>
+                                        <td><strong>${c.name || 'N/A'}</strong></td>
                                         <td>
                                             <div class="mbg-count">${mbgCount}</div>
                                             <small class="text-secondary">ompreng</small>
@@ -4382,7 +4389,7 @@ renderOwnerDashboardContent() {
                                         </td>
                                         <td>
                                             <button class="btn btn-sm btn-secondary" 
-                                                    onclick="app.showClassMBGDetail('${c.classID}')">
+                                                    onclick="app.showClassMBGDetail('${c.classID || ''}')">
                                                 Lihat Detail
                                             </button>
                                         </td>
@@ -4395,12 +4402,12 @@ renderOwnerDashboardContent() {
             </div>
             
             <!-- ✅ DAFTAR KELAS YANG BELUM DI-APPROVE -->
-            ${mbgStats.pendingClasses.length > 0 ? `
+            ${pendingClasses.length > 0 ? `
                 <div class="alert alert-warning mt-3">
-                    <h5>⚠️ Perhatian: ${mbgStats.pendingClasses.length} Kelas Pending Approval</h5>
+                    <h5>⚠️ Perhatian: ${pendingClasses.length} Kelas Pending Approval</h5>
                     <p>Kelas berikut memiliki data MBG yang belum di-approve:</p>
                     <ul>
-                        ${mbgStats.pendingClasses.map(c => `<li><strong>${c}</strong> - Menunggu approval guru</li>`).join('')}
+                        ${pendingClasses.map(c => `<li><strong>${c}</strong> - Menunggu approval guru</li>`).join('')}
                     </ul>
                 </div>
             ` : ''}
@@ -4412,13 +4419,14 @@ renderOwnerDashboardContent() {
                 <h3 class="card-title">Aktivitas Terbaru</h3>
             </div>
             <div class="activity-log">
-                ${this.state.data.activityLogs.slice(0, 10).map(log => `
+                ${(this.state.data.activityLogs || []).slice(0, 10).map(log => `
                     <div class="activity-item">
-                        <div class="activity-icon">${log.type.includes('mbg') ? '🍱' : '📝'}</div>
+                        <div class="activity-icon">${log.type && log.type.includes('mbg') ? '🍱' : '📝'}</div>
                         <div class="activity-content">
-                            <div class="activity-message">${log.message}</div>
+                            <div class="activity-message">${log.message || ''}</div>
                             <div class="activity-time">
-                                ${window.MBG_UTILS.formatDate(log.timestamp)} - ${window.MBG_UTILS.formatTime(log.timestamp)}
+                                ${window.MBG_UTILS?.formatDate ? window.MBG_UTILS.formatDate(log.timestamp) : log.timestamp || ''} - 
+                                ${window.MBG_UTILS?.formatTime ? window.MBG_UTILS.formatTime(log.timestamp) : ''}
                             </div>
                         </div>
                     </div>
